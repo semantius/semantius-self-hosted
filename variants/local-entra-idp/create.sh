@@ -22,7 +22,7 @@
 #
 # Usage:
 #   ./create.sh                  fresh DB on the published image (what a server runs)
-#   ./create.sh 0.4.0-pg18       ... pinned to that tag
+#   ./create.sh x.y.z-pg18       ... pinned to that tag
 #   ./create.sh --no-pull        fresh DB on the locally tagged image (see up.sh)
 #   ./create.sh -y               skip the confirmation prompt
 set -euo pipefail
@@ -88,8 +88,15 @@ if [ -n "$VOLUMES" ]; then
   if [ "$FORCE" != 1 ] && [ "${ASSUME_YES:-}" != "1" ] && [ "${CI:-}" != "true" ]; then
     echo "An existing database volume was found for '${PROJECT}':"
     echo "$VOLUMES" | sed 's/^/  /'
+    # No terminal (a script, CI, an agent): there is nobody to answer, so refuse
+    # instead of failing on EOF or hanging on an open pipe.
+    if [ ! -t 0 ]; then
+      echo "Not asking without a terminal. Pass -y (or ASSUME_YES=1) to delete it," >&2
+      echo "or run ./up.sh to keep the data." >&2
+      exit 1
+    fi
     read -r -p "create DELETES it (all data) and starts from scratch. Continue? [y/N] " ans
-    case "$ans" in y|Y) ;; *) echo "Cancelled. (./up.sh recreates the containers and KEEPS the data.)"; exit 0 ;; esac
+    case "$ans" in y|Y) ;; *) echo "Cancelled. (./up.sh recreates the containers and KEEPS the data.)"; exit 1 ;; esac
   fi
   echo "== Wiping the stack + its volumes (down -v) =="
 else

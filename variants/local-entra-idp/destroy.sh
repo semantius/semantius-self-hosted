@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Destroy the PostgREST stack: its containers, network, and data + jwks volumes.
+# Destroy the PostgREST stack: its containers, network, and ALL its volumes —
+# the database, the fetched keys and Caddy's certificates.
 # Keeps the semantius/postgres image (a reusable, versioned artifact — rebuild/pull as
 # needed) and leaves the pgdocker stacks untouched.
 set -euo pipefail
@@ -19,4 +20,4 @@ esac
 # the same flag, but that one is too late: compose drops orphans AFTER creating
 # the service containers, i.e. after the conflict has already fired.
 docker compose down -v --remove-orphans
-echo "Removed the PostgREST stack's containers, network, and data + jwks volumes (image kept)."
+echo "Removed the PostgREST stack's containers, network and all its volumes (image kept)."

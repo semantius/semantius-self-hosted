@@ -84,7 +84,8 @@
 
   // Signs sessions AND encrypts the stored JWT signing keys. >= 32 random bytes:
   // `openssl rand -base64 48`. Rotating it logs everyone out and makes the
-  // existing signing keys undecryptable — see the idp's key-rotation runbook.
+  // existing signing keys undecryptable — see "Changing secrets" in
+  // docs/operations.md of the semantius-self-hosted repository.
   "secret": "${env:IDP_SECRET}",
 
   "database": {

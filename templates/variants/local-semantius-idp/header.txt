@@ -13,6 +13,6 @@
  Open the front door, and the sign-in bounce lands on a setup page for as long
  as the user table is empty — whoever completes it is the first administrator.
 
- GENERATED from the repository root (docker-compose.yml + Caddyfile +
- .env.example + semantius-idp-config/) by scripts/build.mjs. Edit the sources and
+ GENERATED from ../../templates (docker-compose.yml + Caddyfile + .env.example
+ + semantius-idp-config/) by scripts/build.mjs. Edit the sources and
  regenerate; edits here are overwritten by the next build.

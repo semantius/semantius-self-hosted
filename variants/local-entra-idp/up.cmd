@@ -16,7 +16,7 @@ REM works in a fresh clone with no toolchain installed.
 REM
 REM Usage:
 REM   up.cmd                  pull the published DB image, then up
-REM   up.cmd 0.4.0-pg18       ... pinned to that tag (overrides SEMANTIUS_DB_VERSION)
+REM   up.cmd x.y.z-pg18       ... pinned to that tag (overrides SEMANTIUS_DB_VERSION)
 REM   up.cmd --no-pull        skip the DB pull and run whatever image is already
 REM                           tagged locally (for testing an image you built
 REM                           yourself -- see the semantius repo's docker-postgres\)
@@ -80,10 +80,18 @@ REM drops services no longer in compose. Named volumes are kept, so this does NO
 REM lose data -- only create.cmd and destroy.cmd do.
 docker compose up -d --force-recreate --remove-orphans || goto :err
 docker compose ps
+
+REM The ports this stack really published, read from .env like compose does.
+set "WEB_PORT_SHOWN="
+set "PG_PORT_SHOWN="
+for /f "tokens=1,* delims==" %%A in ('findstr /b /c:"WEB_PORT=" .env 2^>nul') do set "WEB_PORT_SHOWN=%%B"
+for /f "tokens=1,* delims==" %%A in ('findstr /b /c:"POSTGRES_PORT=" .env 2^>nul') do set "PG_PORT_SHOWN=%%B"
+if not defined WEB_PORT_SHOWN set "WEB_PORT_SHOWN=3000"
+if not defined PG_PORT_SHOWN set "PG_PORT_SHOWN=5434"
 echo.
-echo Ready (Semantius stack). Default ports (see .env):
-echo   Admin: http://localhost:3000/   (SPA; API at /rest/, docs at /api-docs/)
-echo   DBA : postgresql://postgres:^<POSTGRES_PASSWORD^>@localhost:5434/semantius
+echo Ready (Semantius stack).
+echo   Admin: http://localhost:!WEB_PORT_SHOWN!/   (SPA; API at /rest/, docs at /api-docs/)
+echo   DBA : postgresql://postgres:^<POSTGRES_PASSWORD^>@localhost:!PG_PORT_SHOWN!/semantius
 
 REM The idp warns about its own shipped defaults, but
 REM SEMANTIUS_AUTHENTICATOR_PASSWORD never reaches it — only this script can
@@ -93,12 +101,16 @@ if not errorlevel 1 (
   echo.
   echo   WARNING: SEMANTIUS_AUTHENTICATOR_PASSWORD is still the shipped default
   echo   ^('devpassword'^) - the login PostgREST uses against the database. Fine
-  echo   locally; change it in .env before exposing this deployment, then up.cmd.
+  echo   locally; change it before exposing this deployment. On an existing database
+  echo   that is a change inside the database too - see "Changing secrets" in
+  echo   docs/operations.md of the semantius-self-hosted repository.
 )
 exit /b 0
 
 :err
 echo.
 echo Failed. Is Docker Desktop running?
-pause
+REM Pause only at a console, so a double-clicked window stays open but a script
+REM or agent is never left waiting for a key.
+"%SystemRoot%\System32\timeout.exe" /t 0 >nul 2>&1 && pause
 exit /b 1

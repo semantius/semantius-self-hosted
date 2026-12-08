@@ -18,7 +18,7 @@ REM compose/.env/Caddyfile change -- use up.cmd instead.
 REM
 REM Usage:
 REM   create.cmd                  fresh DB on the published image
-REM   create.cmd 0.4.0-pg18       ... pinned to that tag
+REM   create.cmd x.y.z-pg18       ... pinned to that tag
 REM   create.cmd --no-pull        fresh DB on the locally tagged image (see up.cmd)
 REM   create.cmd -y               skip the confirmation prompt
 cd /d "%~dp0"
@@ -75,10 +75,18 @@ if defined HASVOL (
   if "%FORCE%"=="0" (
     echo An existing database volume was found for '%PROJECT%':
     docker volume ls --filter "label=com.docker.compose.project=%PROJECT%"
+    REM No console (a script, CI, an agent): nobody can answer, so refuse.
+    REM `timeout` fails when stdin is redirected, which makes it the test.
+    "%SystemRoot%\System32\timeout.exe" /t 0 >nul 2>&1
+    if errorlevel 1 (
+      echo Not asking without a console. Pass -y ^(or set ASSUME_YES=1^) to delete it,
+      echo or run up.cmd to keep the data.
+      exit /b 1
+    )
     set /p ans=create DELETES it ^(all data^) and starts from scratch. Continue? [y/N]
     if /i not "!ans!"=="y" (
       echo Cancelled. ^(up.cmd recreates the containers and KEEPS the data.^)
-      exit /b 0
+      exit /b 1
     )
   )
   echo == Wiping the stack + its volumes ^(down -v^) ==
@@ -104,5 +112,7 @@ exit /b %ERRORLEVEL%
 :err
 echo.
 echo Failed. Is Docker Desktop running?
-pause
+REM Pause only at a console, so a double-clicked window stays open but a script
+REM or agent is never left waiting for a key.
+"%SystemRoot%\System32\timeout.exe" /t 0 >nul 2>&1 && pause
 exit /b 1

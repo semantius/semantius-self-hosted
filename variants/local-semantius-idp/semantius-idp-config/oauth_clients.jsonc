@@ -8,6 +8,10 @@
 //
 //   docker compose restart idp
 //
+// In a variant folder, add it to your own copy of this file mounted through a
+// docker-compose.override.yml — see "Customising the idp config" in
+// docs/operations.md of the semantius-self-hosted repository.
+//
 // The same `${env:NAME}` / `${env:NAME:-default}` placeholders as config.jsonc
 // work here, resolved from the `idp` service's environment in
 // ../docker-compose.yml. The dokploy build EMBEDS this file into the generated
@@ -20,10 +24,10 @@
 {
   "clients": [
     {
-      // The web app — the `web` service, served at the front door's root. A
+      // The web app — the `nginx` service, served at the front door's root. A
       // public client: no secret, PKCE S256 required.
       //
-      // The id must match VITE_OAUTH_CLIENT_ID on the `web` service; both
+      // The id must match VITE_OAUTH_CLIENT_ID on the `nginx` service; both
       // default to `public-client`.
       "clientId": "public-client",
       "name": "Semantius App",
@@ -68,7 +72,7 @@
       //
       // `native` rather than `spa`: that is the type for an application that
       // catches the authorization code on a loopback listener it starts itself
-      // (RFC 8252), which is what the three redirect URIs below are.
+      // (RFC 8252), which is what the five redirect URIs below are.
       "clientId": "semantius-cli",
       "name": "Semantius CLI",
       "type": "native",

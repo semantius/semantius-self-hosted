@@ -17,7 +17,7 @@
 #
 # Usage:
 #   ./up.sh                  pull the published DB image, then up
-#   ./up.sh 0.4.0-pg18       ... pinned to that tag (overrides SEMANTIUS_DB_VERSION)
+#   ./up.sh x.y.z-pg18       ... pinned to that tag (overrides SEMANTIUS_DB_VERSION)
 #   ./up.sh --no-pull        skip the DB pull and run whatever image is already
 #                            tagged locally (for testing an image you built
 #                            yourself — see the semantius repo's docker-postgres/)
@@ -84,7 +84,7 @@ fi
 
 # Read ONE value out of .env. NOT `. ./.env`: .env is a compose file, not a
 # shell script, and a value with spaces or braces is not shell syntax. The
-# external-idp variant has both as a matter of course — VITE_OAUTH_SCOPE is
+# local-entra-idp variant has both as a matter of course — VITE_OAUTH_SCOPE is
 # `openid profile email offline_access api://…/access_as_user` and
 # VITE_UI_CUSTOMIZER is a JSON menu — so sourcing it made bash try to run
 # `profile` as a command and, under `set -e`, kill this script with exit 127
@@ -131,5 +131,7 @@ if [ "${authenticator_password:-devpassword}" = "devpassword" ]; then
   echo
   echo "  WARNING: SEMANTIUS_AUTHENTICATOR_PASSWORD is still the shipped default"
   echo "  ('devpassword') — the login PostgREST uses against the database. Fine"
-  echo "  locally; change it in .env before exposing this deployment, then ./up.sh."
+  echo "  locally; change it before exposing this deployment. On an existing database"
+  echo "  that is a change inside the database too — see \"Changing secrets\" in"
+  echo "  docs/operations.md of the semantius-self-hosted repository."
 fi

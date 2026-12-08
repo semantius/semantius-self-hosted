@@ -8,12 +8,12 @@ REM the PGRST_JWT_SECRET env var (@/jwks/jwks.json), and env-var config is not
 REM re-applied on a config reload - only a restart re-reads the file. The database
 REM stays up; it is a ~1s blip on the API container.
 REM
-REM Most IdPs rotate slowly, so on demand is usually enough. For a fast-rotating
-REM IdP, schedule it (e.g. a daily task) - see README ("Key rotation").
+REM When to run it, and how often: see "Key rotation" in docs/operations.md of
+REM the semantius-self-hosted repository.
 cd /d "%~dp0"
 
 if not exist ".env" (
-  echo No .env found. Run create.cmd first ^(it copies .env.example^).
+  echo No .env found. Run setup-env.cmd first, then create.cmd.
   goto :err
 )
 

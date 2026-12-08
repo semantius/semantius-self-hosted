@@ -1,16 +1,17 @@
 # Dokploy template for the Semantius PostgREST stack.
 # Variables are generated per deployment; env is written to the stack's .env.
 #
-# DOMAINS ATTACHED AFTER DEPLOY (Dokploy's "Add Domain") work with no env edit:
+# DOMAINS ATTACHED AFTER DEPLOY (Dokploy's "Add Domain") work for sign-in:
 # the idp derives the issuer per request (IDP_DYNAMIC_ISSUER=true below — safe
 # under Dokploy's Traefik, which overwrites X-Forwarded-Host with the host it
 # matched, routes only configured hosts, and is the only path to the
 # containers), the SPA's redirect URIs follow the request host
 # (PUBLIC_WEB_ORIGIN=https://{host}), and the SPA's discovery URL and the docs'
-# spec URL are relative. The ONE thing that stays on the imported domain is
-# E-MAIL LINKS (password reset, verification): they are built from IDP_BASE_URL
-# by design — that is what keeps a forged Host out of a reset link — so edit
-# that env once after attaching your real domain.
+# spec URL are relative. TWO things stay on the imported domain. E-MAIL LINKS
+# (password reset, verification) are built from IDP_BASE_URL by design — that
+# is what keeps a forged Host out of a reset link. And PUBLIC_API_URL, the host
+# the API docs' "Test Request" calls. Edit both once after attaching your real
+# domain.
 
 [variables]
 main_domain = "${domain}"

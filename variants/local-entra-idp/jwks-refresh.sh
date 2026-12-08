@@ -9,14 +9,13 @@
 # so only a restart re-reads the file. The database stays up — it is a ~1s blip
 # on the API container.
 #
-# Most IdPs rotate slowly and publish new keys ahead of use, so running this
-# on demand is usually enough. For a fast-rotating IdP, schedule it (e.g. a daily
-# cron) — see README ("Key rotation").
+# When to run it, and how often: see "Key rotation" in docs/operations.md of
+# the semantius-self-hosted repository.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 if [ ! -f .env ]; then
-  echo "No .env found. Run ./create.sh first (it copies .env.example)." >&2
+  echo "No .env found. Run ./setup-env.sh first, then ./create.sh." >&2
   exit 1
 fi
 

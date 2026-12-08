@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 if [ ! -f .env ]; then
-  echo "No .env found. Run ./create.sh first (it copies .env.example)." >&2
+  echo "No .env found. Run ./setup-env.sh first, then ./create.sh." >&2
   exit 1
 fi
 

@@ -101,7 +101,7 @@ function Get-EnvValue {
 $AZ_CLI_APP_ID = '04b07795-8ddb-461a-bbee-02f9e1bf7b46'
 $GRAPH = 'https://graph.microsoft.com/v1.0'
 
-# The three loopback URIs semantius-cli tries, in order — and the value of
+# The five loopback URIs semantius-cli tries, in order — and the value of
 # `redirect_uris` in /.well-known/semantius.json, which the Caddyfile states as
 # a literal. They are restated here because semantius-idp-config/oauth_clients.jsonc
 # — the source of truth for them — configures the BUNDLED idp and is not part of

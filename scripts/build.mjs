@@ -44,15 +44,19 @@
  * variable or a service to a feature is a marker where you are already typing,
  * not an entry in a list somewhere else.
  *
+ * `feature:template-only` is the one region every build cuts: text that is
+ * true of templates/ and false in a generated folder ("THIS file is a
+ * TEMPLATE…"). No manifest lists it.
+ *
  * Comments in the source compose are preserved (yaml Document round-trip).
  *
  * Usage (from anywhere):
  *   ./build.sh                 build every variant in templates/variants/
- *   ./build.sh external-idp    build one
+ *   ./build.sh local-entra-idp build one
  *   node scripts/build.mjs [variant]
  */
 import {
-  cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync,
+  chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync,
 } from "node:fs";
 import { isMap, isSeq, parseDocument, Scalar, visit, YAMLMap } from "yaml";
 
@@ -226,7 +230,7 @@ function build(variant) {
   if (platform !== "compose" && platform !== "dokploy") {
     fail(`templates/variants/${variant}/variant.json: platform must be "compose" or "dokploy", got ${JSON.stringify(platform)}`);
   }
-  const removeFeatures = manifest.removeFeatures ?? [];
+  const removeFeatures = [...(manifest.removeFeatures ?? []), "template-only"];
   const required = manifest.required ?? [];
   const defaults = manifest.defaults ?? {};
 
@@ -485,8 +489,8 @@ function build(variant) {
     const block = [
       "# =============================================================================",
       `# Set these before the stack will start. \`docker compose up\` refuses to run`,
-      "# while any of them is empty. README.md in this folder says what each one is",
-      "# and where to get it.",
+      "# while any of them is empty. README.md in this folder, if the variant has",
+      "# one, says what each one is and where to get it.",
       "# =============================================================================",
       ...required.map((v) => `${v}=`),
       "",
@@ -570,6 +574,10 @@ function build(variant) {
         readText(new URL(rel, COMPOSE_SCRIPTS_DIR)), removeFeatures, `compose-scripts/${rel}`,
       );
       writeText(out(rel), text);
+      // Executable, so `./create.sh` works on Linux/macOS. (Git on Windows does
+      // not see this bit; the index carries it there — `git update-index
+      // --chmod=+x` once, for a new script.)
+      if (rel.endsWith(".sh")) chmodSync(out(rel), 0o755);
     }
     written.push(`${COMPOSE_SCRIPTS.length} compose scripts`);
   }
@@ -629,7 +637,7 @@ function build(variant) {
   }
 
   // Everything else in the variant directory, verbatim: template.toml and
-  // meta.json for Dokploy, entra/ for external-idp, whatever a later variant
+  // meta.json for Dokploy, each variant's README.md, setup-entra.ps1 for local-entra-idp, whatever a later variant
   // needs. One rule instead of a list.
   for (const entry of readdirSync(VARIANT_DIR)) {
     if (entry === "variant.json" || entry === "header.txt" || entry === "logo.svg") continue;
@@ -687,4 +695,4 @@ for (const v of variants) build(v);
 console.log("");
 console.log(`Built ${variants.length} variant${variants.length === 1 ? "" : "s"} into variants/: ${variants.join(", ")}.`);
 console.log("A compose variant is runnable where it stands: cd into it, ./setup-env.sh, ./up.sh.");
-console.log("A dokploy variant is published as a one-click template — see the README.");
+console.log("A dokploy variant is published as a one-click template — see CONTRIBUTING.md.");

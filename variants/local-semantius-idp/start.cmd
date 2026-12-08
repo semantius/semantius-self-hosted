@@ -5,7 +5,7 @@ REM containers are gone, run up.cmd (keeps the database) or create.cmd (fresh on
 cd /d "%~dp0"
 
 if not exist ".env" (
-  echo No .env found. Run create.cmd first ^(it copies .env.example^).
+  echo No .env found. Run setup-env.cmd first, then create.cmd.
   goto :err
 )
 

@@ -1,5 +1,6 @@
 @echo off
-REM Destroy the PostgREST stack: containers, network, and data + jwks volumes.
+REM Destroy the PostgREST stack: containers, network, and ALL its volumes -- the
+REM database, the fetched keys and Caddy's certificates.
 REM Keeps the semantius/postgres image (reusable, versioned artifact) and leaves the
 REM pgdocker stacks untouched.
 cd /d "%~dp0"
@@ -18,4 +19,4 @@ REM Conflict. The container name /semantius-app is already in use. up.cmd passes
 REM the same flag, but that one is too late: compose drops orphans AFTER creating
 REM the service containers, i.e. after the conflict has already fired.
 docker compose down -v --remove-orphans
-echo Removed the PostgREST stack's containers, network, and data + jwks volumes (image kept).
+echo Removed the PostgREST stack's containers, network and all its volumes (image kept).

@@ -15,8 +15,8 @@ name: semantius
 # <<< feature:bundled-idp
 #
 # Its OWN compose project (semantius, set by `name:` above) on its OWN host
-# ports, so it runs alongside the pgdocker CLI (semantius-cli, 5432) and ext
-# (semantius-ext, 5433) stacks without colliding. Each container is named for what
+# ports (5434 and 6432 rather than 5432), so it runs beside another PostgreSQL
+# on the same machine without colliding. Each container is named for what
 # it IS rather than for its compose service — semantius-postgres / -pgbouncer /
 # -idp / -jwks / -api / -docs / -app / -caddy — which is what `docker ps` and
 # `docker logs` want. Two names therefore differ from their service on purpose:
@@ -40,12 +40,14 @@ name: semantius
 # clients, no HTTP route the front door could serve); every HTTP service is reached
 # through the front door.
 #
+# >>> feature:template-only
 # THIS file is a TEMPLATE, not a stack you run. Every runnable folder under
 # ../variants/ is GENERATED from it by `./build.sh`, which subtracts the
 # parts a variant does not include: `x-semantius-feature:` keys mark nodes,
 # `# >>> feature:<name>` / `# <<< feature:<name>` pairs mark comment regions and
 # the sibling text files. Edit HERE and regenerate — never a file under
 # ../variants/, whose contents the next build overwrites.
+# <<< feature:template-only
 
 services:
   # --- PostgreSQL 18 + extension --------------------------------------------
@@ -93,7 +95,8 @@ services:
 
   # --- PgBouncer (pooled endpoint for external apps + the idp) ---------------
   # Transaction-pooled endpoint, for transaction-pooling-safe usage only (the SET
-  # LOCAL ROLE pattern, see pgdocker/README.md). It pools TWO logins:
+  # LOCAL ROLE pattern, see "PgBouncer" in docs/architecture.md of the semantius-self-hosted repository).
+  # It pools TWO logins:
   #   `semantius_authenticator`  external apps talking SQL directly, on the
   #                              published PGBOUNCER_PORT;
   # >>> feature:bundled-idp
@@ -228,8 +231,9 @@ services:
       # perfectly healthy container as failing.
       IDP_HEALTH_URL: http://127.0.0.1:3000/idp/readyz
       # Signs sessions AND encrypts the JWT signing keys at rest. Rotating it logs
-      # everyone out and makes the stored signing keys undecryptable — read the
-      # idp's key-rotation runbook before you do. >= 32 random bytes:
+      # everyone out and makes the stored signing keys undecryptable — read
+      # "Changing secrets" in docs/operations.md of the semantius-self-hosted repository
+      # before you do. >= 32 random bytes:
       # `openssl rand -base64 48`.
       IDP_SECRET: ${IDP_SECRET:?set IDP_SECRET in .env (openssl rand -base64 48)}
       # Runtime pooled / admin direct, as described above. The password is spliced
@@ -261,9 +265,11 @@ services:
       # creates the accounts; set it for anything people depend on.
       RESEND_API_KEY: ${RESEND_API_KEY:-}
     volumes:
-      # Regular directory, read-only. Edit ./semantius-idp-config/*.jsonc and
-      # `docker compose restart idp` — configuration is read ONCE at start-up;
-      # there is no hot reload and SIGHUP is ignored. The dokploy build embeds
+      # Regular directory, read-only, read ONCE at start-up: `docker compose
+      # restart idp` after a change; there is no hot reload and SIGHUP is
+      # ignored. In a variant folder, mount your own copy through a
+      # docker-compose.override.yml instead of editing these generated files —
+      # see "Customising the idp config" in docs/operations.md of the semantius-self-hosted repository. The dokploy build embeds
       # these files as `configs:` instead (no bind mounts there), so regenerate
       # after every change to keep the two in sync.
       - ./semantius-idp-config:/config:ro
@@ -344,7 +350,7 @@ services:
       # Only consulted when JWKS_URL is empty — the external-issuer path, where
       # .env sets VITE_OAUTH_CONFIG to that issuer's discovery URL. Here it must
       # be ABSOLUTE: this container curls it directly, so the relative default
-      # the `web` service uses (resolved by the browser) is meaningless to it.
+      # the `nginx` service uses (resolved by the browser) is meaningless to it.
       # The absolute fallback below is therefore kept, even though it names the
       # front door's host-side address — it only fires on the misconfiguration
       # "JWKS_URL emptied but no discovery URL set", where failing the fetch
@@ -410,7 +416,7 @@ services:
       # path with NO leading `$` — compose would try to interpolate it.
       # pg_semantius reads the same array in rbac.uid() when a `role` claim is
       # missing, so both ends of the token agree; that needs a SEMANTIUS_DB_VERSION
-      # carrying it (see external-idp/entra/README.md).
+      # carrying it (see variants/local-entra-idp/README.md).
       PGRST_JWT_ROLE_CLAIM_KEY: "${PGRST_JWT_ROLE_CLAIM_KEY:-.role}"
       # Emit the FULL OpenAPI spec regardless of the requesting role's privileges,
       # so the token-less docs site sees every endpoint while `anon` still has no
@@ -444,7 +450,7 @@ services:
       # decides which one the generated calls use.
       # <<< feature:bundled-idp
       # Going live, set PUBLIC_API_URL to the PUBLIC front-door URL INCLUDING
-      # that prefix. See README / .env.example.
+      # that prefix. See .env.example.
       #
       # This value CANNOT be relative: PostgREST parses it into Swagger 2.0's
       # separate host/basePath/schemes fields and treats a malformed value as
@@ -466,7 +472,7 @@ services:
       # audience check ANY token that issuer ever minted verifies against the
       # JWKS this stack downloaded, including one minted in somebody else's
       # tenant. The audience is then the only thing tying a token to YOUR
-      # registration. See external-idp/entra/README.md.
+      # registration. See variants/local-entra-idp/README.md.
       PGRST_JWT_AUD: "${PGRST_JWT_AUD:-}"
     volumes:
       - jwks:/jwks:ro
@@ -596,9 +602,9 @@ services:
       VITE_CONTROL_PLANE_URL: " "
       # Which built-in user menu the SPA renders: cloud | self_hosted | custom.
       # UNSET OR EMPTY MEANS `cloud`, which shows the hosted account/billing
-      # entries that do not exist here — so this stack pins `self_hosted`, the
-      # same reason VITE_CONTROL_PLANE_URL above is pinned. Not .env-driven:
-      # this deployment IS the self-hosted backend. `custom` is the escape
+      # entries that do not exist here — so this stack defaults to
+      # `self_hosted`, for the same reason VITE_CONTROL_PLANE_URL above is
+      # pinned. `custom` is the escape
       # hatch and needs VITE_UI_CUSTOMIZER (a JSON user menu) set alongside it;
       # any other value is a hard config error and the SPA refuses to boot.
       # A VARIABLE, because `self_hosted` is only true while the bundled idp is
@@ -606,7 +612,7 @@ services:
       # with an external issuer those routes are either gone or — worse, while
       # the idp is still running — a SECOND identity with its own session
       # cookie, which shows the wrong user and signs you out of the wrong
-      # system. The external-idp variant sets `custom` with a VITE_UI_CUSTOMIZER
+      # system. The local-entra-idp variant sets `custom` with a VITE_UI_CUSTOMIZER
       # menu instead. `Sign out` is rendered by the app itself and survives an
       # empty menu.
       VITE_BACKEND_TYPE: ${VITE_BACKEND_TYPE:-self_hosted}
@@ -650,8 +656,10 @@ services:
     restart: unless-stopped
     environment:
       # ":80" = plain HTTP (local, or TLS terminated by Dokploy/Traefik in front).
-      # Set a bare domain in .env for Caddy auto-HTTPS on a bare VPS (then publish
-      # 80:80 + 443:443 below instead of WEB_PORT).
+      # Set a bare domain in .env for Caddy auto-HTTPS on a bare VPS, then
+      # publish 80:80 + 443:443 instead of WEB_PORT in a
+      # docker-compose.override.yml — see "Going live" in docs/operations.md
+      # of the semantius-self-hosted repository.
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
       # The CIDRs whose X-Forwarded-* headers Caddy believes -- the proxy IN
       # FRONT of it, and nothing else (see the Caddyfile's global block). The
@@ -667,7 +675,7 @@ services:
       # Which issuer is behind this deployment: semantius | entra | custom.
       # ADVISORY — it is published for logs and support messages and no client
       # may branch on it. A per-variant default, so a bundled stack repointed at
-      # a foreign issuer (README: "Using a different issuer") keeps saying
+      # a foreign issuer (docs/identity-provider.md: "Using a different issuer") keeps saying
       # `semantius` until you set this to `custom` by hand.
       SEMANTIUS_IDP_TYPE: ${SEMANTIUS_IDP_TYPE:-semantius}
       # The CLI's own OAuth client — NOT the SPA's. A public client with the
@@ -678,7 +686,7 @@ services:
       CLI_OAUTH_CLIENT_ID: ${CLI_OAUTH_CLIENT_ID:-semantius-cli}
       # The SAME issuer, scope and audience the SPA gets — deliberately the same
       # three variables rather than CLI-specific twins, because a second set is
-      # a second thing to keep in sync. Defaults copied EXACTLY from the `web`
+      # a second thing to keep in sync. Defaults copied EXACTLY from the `nginx`
       # service above, `-` vs `:-` included: an explicitly empty
       # VITE_OAUTH_AUDIENCE has to stay empty.
       VITE_OAUTH_CONFIG: ${VITE_OAUTH_CONFIG:-/.well-known/openid-configuration}

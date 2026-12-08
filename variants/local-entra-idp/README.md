@@ -302,7 +302,7 @@ five it tries in order, and **Allow public client flows**. The web app's registr
 *single-page application* platform, which Entra refuses to redeem a code for
 outside a browser origin (`AADSTS9002326`).
 
-Entra matches the **port** as well, so all three have to be registered.
+Entra matches the **port** as well, so all five have to be registered.
 `./setup-entra.ps1` now sets them on every run, not only when it creates the
 registration — so a registration you made by hand, or one predating a change to
 that list, is brought up to date by a plain re-run (and re-running is safe: the

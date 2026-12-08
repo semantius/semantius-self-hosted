@@ -110,7 +110,8 @@
 	# ONE document that tells semantius-cli everything it needs to sign in and
 	# call the API: the OIDC discovery URL, the CLI's client id, the loopback
 	# URIs that client id has registered, the API scope and the audience. Plain
-	# OIDC discovery cannot carry the last two — see README.md.
+	# OIDC discovery cannot carry the last two — see docs/discovery.md
+	# of the semantius-self-hosted repository.
 	#
 	# OUTSIDE the bundled-idp markers ON PURPOSE. Everything else under
 	# /.well-known/ below belongs to the idp and is cut with it; this route has
@@ -125,7 +126,7 @@
 	# verbatim. Caddy sets Content-Type: application/json itself — it sniffs the
 	# leading brace — and this route answers any method, not only GET.
 	#
-	# Every {$VAR} comes from the caddy service's `environment:` in
+	# Every {$VAR} comes from the `semantius` service's `environment:` in
 	# ../docker-compose.yml. Caddy reads its OWN process environment, so a value
 	# that is only in .env renders as "" and the document lies QUIETLY. Add a
 	# field here and its variable there in the same edit.

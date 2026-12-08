@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # setup-env.sh  -  create .env from .env.example on first run, with UNIQUE secrets.
 #
-# This replaces the plain `cp .env.example .env` that create/up used to do. The
-# copy is the same; what changes is that the shipped DEV secrets are replaced
-# with freshly generated ones before the file is written:
+# Use it instead of a plain `cp .env.example .env` (create/up refuse to run
+# without a .env and point here). The copy is the same; what changes is that the
+# shipped DEV secrets are replaced with freshly generated ones before the file
+# is written:
 #
 #   POSTGRES_PASSWORD                 the `postgres` DBA login
 #   SEMANTIUS_AUTHENTICATOR_PASSWORD  the login PostgREST uses
@@ -21,11 +22,12 @@
 # Generating them here makes the secure state the DEFAULT state instead of a
 # step nobody reads.
 #
-# IDEMPOTENT: an existing .env is never touched — no overwrite, no re-generation.
-# Delete .env (or edit it) if you want different values.
+# IDEMPOTENT: an existing .env is repaired, never replaced. Every value in it
+# survives; only a generated secret that is missing, empty or still the value
+# .env.example ships gets a fresh one. setup-env.cmd does the same on Windows.
 #
 # Usage:
-#   ./setup-env.sh          create .env with generated secrets, or leave the existing one alone
+#   ./setup-env.sh          create .env with generated secrets, or repair the secrets of an existing one
 set -euo pipefail
 cd "$(dirname "$0")"
 
