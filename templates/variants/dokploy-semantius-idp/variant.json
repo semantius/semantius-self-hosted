@@ -1,4 +1,7 @@
 {
   "platform": "dokploy",
-  "replaceSourceHeader": true
+  "replaceSourceHeader": true,
+  "defaults": {
+    "DB_PULL_POLICY": "always"
+  }
 }

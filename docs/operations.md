@@ -131,7 +131,9 @@ database you want to keep: it deletes it.
 `docker-compose.override.yml` are not part of the repository, so they survive.
 An edit to a generated file can block the pull instead.
 
-**On Dokploy** a redeploy does not re-pull the database image; see the
+**On Dokploy** every deploy re-pulls the database image too, so on `latest` a
+redeploy can move it; pin `SEMANTIUS_DB_VERSION` to hold it, and run the update
+above after a move. See the
 [Dokploy README](../variants/dokploy-semantius-idp/README.md#after-the-first-deploy).
 
 ## Changing secrets

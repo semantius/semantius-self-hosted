@@ -53,16 +53,13 @@ compose source, Dokploy reads just the compose file, so you fill the
 
 ## After the first deploy
 
-- **Redeploying does not re-pull the database image.** Dokploy deploys with
-  `docker compose up -d --build --remove-orphans`, not with `up.sh`, so the
-  script's explicit DB pull never runs. The services with `pull_policy: always`
-  are still re-pulled on every redeploy; `postgres` has no pull policy, so
-  compose pulls it only when the server has no copy, and the deployment keeps
-  the DB image of its **first** deploy. To move it, pin `SEMANTIUS_DB_VERSION`,
-  or turn on **Pull latest images on deploy** in the compose service's
-  **Advanced** settings (it adds `--pull always`; off by default) and redeploy.
-  A newer DB image swaps the binaries only: the schema in the existing volume
-  stays as it was until the update in
+- **Every deploy pulls every image, the database included.** All services,
+  `postgres` too (`DB_PULL_POLICY` defaults to `always` in this blueprint), are
+  re-pulled on each deploy, so a deployment runs what is published under its
+  tags and never an older copy the server cached from an earlier deployment.
+  On `latest` that means a redeploy can move the database to a newer image:
+  pin `SEMANTIUS_DB_VERSION` to hold it. A newer DB image swaps the binaries
+  only: the schema in the existing volume stays as it was until the update in
   [Upgrades](../../docs/operations.md#upgrades).
 - **Deleting the deployment deletes its database volume.** Take a backup first.
   Dokploy names the containers, so on the server find the database's name with

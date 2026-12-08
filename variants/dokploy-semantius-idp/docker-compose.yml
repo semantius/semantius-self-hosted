@@ -48,6 +48,13 @@ services:
     # GHCR; pin the version via SEMANTIUS_DB_VERSION. The image is built from
     # docker-postgres/ in github.com/semantius/semantius.
     image: ghcr.io/semantius/postgres:${SEMANTIUS_DB_VERSION:-latest}
+    # `missing` here, unlike every other service: up.sh/create.sh pull this image
+    # explicitly, so that `--no-pull` can run a DB image you built and tagged
+    # yourself. The Dokploy variant defaults this to `always`: Dokploy runs only
+    # `docker compose up`, never up.sh, and with `missing` a deployment would keep
+    # whatever `latest` the server cached long ago, even across a delete and
+    # re-import.
+    pull_policy: ${DB_PULL_POLICY:-always}
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
@@ -490,8 +497,8 @@ services:
     image: ghcr.io/semantius/semantius-app:${SEMANTIUS_APP_VERSION:-latest}
     # Re-pull the tag on every create/up. Without this, compose only
     # pulls when the image is missing locally, so create would keep running a stale
-    # cached SPA. NOT set on `postgres`: up.sh pulls that one explicitly, so a
-    # locally built DB image survives --no-pull.
+    # cached SPA. `postgres` defaults to `missing` instead: up.sh pulls that one
+    # explicitly, so a locally built DB image survives --no-pull.
     # Same escape hatch as the idp's IDP_PULL_POLICY: to run an image you built
     # yourself (semantius-app's docker/build.sh tags `semantius-app:local`;
     # retag it under the ghcr name), point SEMANTIUS_APP_VERSION at that tag
