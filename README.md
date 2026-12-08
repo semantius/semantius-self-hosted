@@ -1,5 +1,29 @@
 # Semantius — self-hosting stack
 
+Semantius is the operational data platform that brings the configurable data model of platforms like Salesforce or ServiceNow into your own PostgreSQL: custom objects, fields, permissions, and validation rules, defined at runtime and enforced by Postgres itself.
+It is a database-first backend where permissions and business logic run inside PostgreSQL through Row Level Security (RLS) and custom RBAC, so an agent, a script, a SQL client, and the web app all pass through the same checks.
+
+- **A model, not just tables:** entities and fields carry labels, descriptions
+  and relationships; saving one creates or changes the real table at once.
+- **Business rules in JsonLogic:** validation, computed fields, row visibility
+  and named filters, written as JSON and enforced by the database.
+- **Permissions inside PostgreSQL:** roles and permissions become row-level
+  security on every table, with per-row rules such as owner or assignee.
+- **Audit trail:** who created and last changed each record, an optional full
+  change history, and a log of schema changes.
+- **Tasks, comments and files on any record:** built in, and attachable to the
+  entities you choose.
+- **Users from the API's JWT:** behind PostgREST or the Neon Data API, which
+  verify the token, the caller gets a user record on the first call and can be
+  disabled at once.
+- **Three ways to run it:** written in pure SQL and PL/pgSQL, it runs as a
+  [Postgres extension](https://github.com/semantius/semantius), as a schema the CLI deploys to Neon and other managed
+  hosts, or as the
+  [complete self-hosted stack](https://github.com/semantius/semantius-self-hosted)
+  with its [model-driven web app](https://github.com/semantius/semantius-app).
+
+[![The Entities catalog in the Semantius web app](https://github.com/semantius/semantius/raw/main/docs/app-grid.png)](https://github.com/semantius/semantius-app)
+
 Everything needed to **self-host Semantius**: a Docker Compose stack that puts an
 HTTP API with browsable OpenAPI docs, an web app and an **OIDC identity
 provider** in front of a PostgreSQL 18 database carrying the `pg_semantius`
@@ -227,9 +251,17 @@ with `docker compose`, the **container** name with plain `docker`:
 | `nginx` | `ghcr.io/semantius/semantius-app:${SEMANTIUS_APP_VERSION}` | — | static web app (nginx). **SPA only** — it proxies nothing; reach it through `semantius`. Runtime config is written to `config.js` (`window.__ENV__`) at container start from its `VITE_*` env by the image's `gen-config.sh`, so one image serves every environment — but only the names on that script's canonical list are emitted, so a **new** `VITE_*` setting needs an app image that knows it |
 | `semantius` | `caddy:2-alpine` | **3000** | **front door**: `/` → the SPA, `/rest/*` → PostgREST, `/api-docs/*` → Scalar (both prefixes stripped), `/idp/*` and `/.well-known/*` → the idp (prefix **kept**), `/gateway*` → the idp, **rewritten** onto `/idp/gateway` so the caller's URL stays short (safe only because the idp's session cookie is host-wide — see `cookiePath` in [`semantius-idp-config/config.jsonc`](templates/semantius-idp-config/config.jsonc)). `/gateway/rest/*` therefore reaches **the same PostgREST** as `/rest/*`, with the idp's API-key→JWT exchange in front of it — and, because the idp session cookie is host-wide, a signed-in browser authenticates there automatically, which is what makes the Scalar docs' "Test Request" work with no credential to paste. One rule supports that: `@pgrstDocsAccept` collapses the four-content-type `Accept` header Scalar generates down to `application/json`, without which PostgREST answers `406 PGRST116` on every multi-row endpoint. Routes live in the sibling [`Caddyfile`](templates/Caddyfile) — edit it and `docker compose restart semantius` |
 
-The registry images use `:latest` and `pull_policy: always` (re-pulled on every
-`create`); `postgres` is the locally-built image, used as-is. Pin
-`postgrest`/`scalar` to fixed tags once you're happy.
+Every image comes from a registry on a floating tag (`latest`, or `2-alpine` for
+Caddy), and nothing watches the registry: the stack moves to a newly published
+image only when its containers are **recreated**. `create` and `up` pull every
+image first: the services through `pull_policy: always`, and `postgres` through
+an explicit `docker compose pull postgres` in the script (it has no pull policy,
+so a locally built image survives `--no-pull`). `start`, `docker compose
+restart`, a reboot and a `restart: unless-stopped` recovery all reuse the image
+the container already has. On Dokploy a redeploy does **not** re-pull
+`postgres`; see [Redeploying on Dokploy](#redeploying-on-dokploy). Pin
+`postgrest`/`scalar` to fixed tags once you're happy; they have no version
+variable, so that means editing their `image:` lines.
 
 > **The SPA's control plane is opt-OUT.** The `nginx` service sets
 > `VITE_CONTROL_PLANE_URL: " "` — a **single space**, and it is load-bearing.
@@ -261,7 +293,7 @@ The `.env` groups these into a **change-first** block (your OIDC issuer) and a
 | Var | Default | Used by | Purpose |
 |---|---|---|---|
 | `IDP_SECRET` | **(required)** — generated by `setup-env` | `idp` | Signs the idp's sessions **and encrypts its JWT signing keys at rest**. ≥ 32 random bytes (`openssl rand -base64 48`). Change it for anything shared or exposed — and treat rotating it as a key rotation: it logs everyone out and makes the stored signing keys undecryptable. |
-| `SEMANTIUS_IDP_VERSION` | `latest` | `idp` | Tag of the `semantius-idp` image. Re-pulled on every `create`; pin for reproducible/server deploys. |
+| `SEMANTIUS_IDP_VERSION` | `latest` | `idp` | Tag of the `semantius-idp` image. Re-pulled on every `create`/`up` (`pull_policy: always`); pin for reproducible/server deploys. |
 | `IDP_BASE_URL` | `http://localhost:${WEB_PORT}/idp` | `idp` | The **canonical issuer**: scheme + host + the `/idp` mount path, no trailing slash. Every absolute URL the idp emits derives from it — **e-mail links always do**, even with `IDP_DYNAMIC_ISSUER` on. ⚠️ **Set going live** (`https://yourdomain.com/idp`), and update it once after attaching a different domain (for the e-mail links). |
 | `IDP_DYNAMIC_ISSUER` | `false` | `idp` | Derive the issuer (and every browser-facing URL **except e-mail links**) per request from the arriving host. Setting it `true` is *your* assertion about the ingress — see [Serving more than one domain](#serving-more-than-one-domain-idp_dynamic_issuer) below. The Dokploy blueprint sets it. |
 | `PUBLIC_WEB_ORIGIN` | `http://localhost:${WEB_PORT}` | `idp` | Origin of the web app, no path. [`semantius-idp-config/oauth_clients.jsonc`](templates/semantius-idp-config/oauth_clients.jsonc) builds the SPA's redirect URIs from it, **matched exactly**. With `IDP_DYNAMIC_ISSUER=true` it may be the template `https://{host}` — the idp substitutes the request's whole host (not a wildcard; `*` stays refused). ⚠️ **Set going live.** |
@@ -274,8 +306,8 @@ The `.env` groups these into a **change-first** block (your OIDC issuer) and a
 | `POSTGRES_PASSWORD` | **(required)** | `postgres` | `postgres` DBA login password. The stack refuses to start if unset. |
 | `POSTGRES_DB` | `semantius` | `postgres`, `postgrest` | Database created on first init and served by the API. |
 | `SEMANTIUS_AUTHENTICATOR_PASSWORD` | **(required)** — generated by `setup-env` | `postgres`, `postgrest` | Password for `semantius_authenticator`, the role PostgREST logs in as. Consumed by the image's baked `20-authenticator-login.sh` **and** by `PGRST_DB_URI` — kept in sync automatically. Per-environment secret; the stack refuses to start if unset. |
-| `SEMANTIUS_DB_VERSION` | `latest` | `postgres` | Tag of the `semantius/postgres` image to run. Pin (e.g. `0.3.0-pg18`) for reproducible/server deploys; `latest` tracks your local `docker-postgres/build.sh`. |
-| `SEMANTIUS_APP_VERSION` | `latest` | `nginx` | Tag of the `semantius/semantius-app` web app image. Re-pulled on every `create`; pin for reproducible/server deploys. |
+| `SEMANTIUS_DB_VERSION` | `latest` | `postgres` | Tag of the `semantius/postgres` image to run. Pulled from GHCR by `create`/`up`; with `--no-pull` they run whatever is tagged locally instead (e.g. a build from the semantius repo's `docker-postgres/build.sh`). Pin (e.g. `0.3.0-pg18`) for reproducible/server deploys. |
+| `SEMANTIUS_APP_VERSION` | `latest` | `nginx` | Tag of the `semantius/semantius-app` web app image. Re-pulled on every `create`/`up` (`pull_policy: always`); pin for reproducible/server deploys. |
 | `NWIND` | *(unset)* | `postgres` | Set to **any** non-empty value (e.g. `TRUE`) to load the optional Northwind demo module on first init. Takes effect only on a **fresh** data volume (init runs once). |
 | `POSTGRES_PORT` | `5434` | `postgres` | Host port for Postgres (5432/5433 belong to pgdocker's cli/ext stacks). |
 | `PGBOUNCER_PORT` | `6432` | `pgbouncer` | Host port for the transaction-pooled PgBouncer endpoint. |
@@ -954,6 +986,18 @@ database.
 > blueprint and the deploy fails at interpolation without them.
 
 The target server needs **docker compose ≥ 2.23.1** (inline `configs.content`).
+
+### Redeploying on Dokploy
+
+Dokploy deploys with `docker compose up -d --build --remove-orphans`, not with
+`up.sh`, so the script's explicit DB pull never runs. The services with
+`pull_policy: always` are still re-pulled on every redeploy; `postgres` has no
+pull policy, so compose pulls it only when the server has no copy, and the
+deployment keeps the DB image of its **first** deploy. To move it, turn on
+**Pull latest images on deploy** in the compose service's **Advanced** settings
+(it adds `--pull always`; off by default) and redeploy. A newer DB image swaps
+the binaries only: the schema in the existing volume stays as it was (see
+[`create` vs `up`](#create-vs-up--a-fresh-container-is-not-a-fresh-database)).
 
 ## `/.well-known/semantius.json` — platform discovery
 

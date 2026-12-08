@@ -516,9 +516,10 @@ services:
   # gen-config.sh), so one image serves every environment.
   nginx:
     image: ghcr.io/semantius/semantius-app:${SEMANTIUS_APP_VERSION:-latest}
-    # Re-pull :latest on every `up` (create). Without this, compose only
+    # Re-pull the tag on every create/up. Without this, compose only
     # pulls when the image is missing locally, so create would keep running a stale
-    # cached SPA. NOT set on `postgres`, which is built locally by build.sh.
+    # cached SPA. NOT set on `postgres`: up.sh pulls that one explicitly, so a
+    # locally built DB image survives --no-pull.
     # Same escape hatch as the idp's IDP_PULL_POLICY: to run an image you built
     # yourself (semantius-app's docker/build.sh tags `semantius-app:local`;
     # retag it under the ghcr name), point SEMANTIUS_APP_VERSION at that tag
