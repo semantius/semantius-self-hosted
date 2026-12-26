@@ -1,0 +1,92 @@
+name: Release
+
+# Bundles each folder under variants/ and creates the GitHub Release.
+# Cut one with ./release.sh, which runs these checks before the tag exists.
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write # create the release and upload its files
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0 # the notes list the commits since the previous tag
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+
+      - name: Check the tag against package.json
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$TAG' is not a version tag. Expected vX.Y.Z or vX.Y.Z-<pre>."
+            exit 1
+          fi
+          core="${TAG#v}"; core="${core%%-*}"
+          declared="$(node -p "require('./package.json').version")"
+          if [ "$declared" != "$core" ]; then
+            echo "::error::package.json says $declared, tag $TAG says $core."
+            exit 1
+          fi
+
+      - name: Check that variants/ matches templates/
+        run: |
+          npm ci --ignore-scripts
+          ./build.sh
+          drift="$(git status --porcelain -- variants)"
+          if [ -n "$drift" ]; then
+            echo "::error::variants/ is stale. Run ./build.sh and commit the result."
+            printf '%s\n' "$drift"
+            exit 1
+          fi
+
+      - name: Bundle the variants
+        run: bash scripts/bundle.sh "$TAG" dist
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Work lands on main without pull requests, which is all GitHub's
+          # generated notes would list, so the notes are the commit subjects.
+          # A final release looks past its own pre-releases.
+          exclude=()
+          [[ "$TAG" == *-* ]] || exclude=(--exclude '*-*')
+          previous="$(git describe --tags --abbrev=0 --match 'v*' "${exclude[@]}" "$TAG^" 2>/dev/null || true)"
+          if [ -n "$previous" ]; then
+            {
+              printf '## Changes since %s\n\n' "$previous"
+              git log --no-merges --invert-grep --grep='^chore(release): ' --format='- %s (%h)' "$previous..$TAG"
+              printf '\n**Full changelog**: https://github.com/%s/compare/%s...%s\n' "$GITHUB_REPOSITORY" "$previous" "$TAG"
+            } > notes.md
+          else
+            echo 'First release.' > notes.md
+          fi
+
+          # "Latest" belongs to the highest final version, so a fix to an older
+          # line does not take it.
+          flags=(--latest=false)
+          if [[ "$TAG" == *-* ]]; then
+            flags+=(--prerelease)
+          else
+            highest="$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"
+            [ "$highest" != "$TAG" ] || flags=(--latest)
+          fi
+
+          gh release create "$TAG" dist/* --verify-tag --title "$TAG" --notes-file notes.md "${flags[@]}"

@@ -6,3 +6,6 @@
 
 # Only the Dokploy blueprint generator needs Node, and only its `yaml` dependency.
 node_modules/
+
+# Release bundles, when scripts/bundle.sh is run by hand.
+dist/
