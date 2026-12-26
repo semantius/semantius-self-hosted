@@ -315,7 +315,7 @@ services:
   # spec somewhere else entirely.
   #
   # One more thing is needed for "Test Request" to work, and it lives in the
-  # ../Caddyfile: Scalar sends EVERY content type the spec declares in one Accept
+  # ./Caddyfile: Scalar sends EVERY content type the spec declares in one Accept
   # header, which makes PostgREST answer 406 PGRST116 on every multi-row endpoint.
   # See the @pgrstDocsAccept rule there.
   #

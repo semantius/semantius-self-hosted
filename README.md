@@ -1,21 +1,34 @@
-# Semantius — self-hosting stack
+# Semantius: The Self-Hosted Application Platform
 
-Semantius is the operational data platform that brings the configurable data model of platforms like Salesforce or ServiceNow into your own PostgreSQL: custom objects, fields, permissions, and validation rules, defined at runtime and enforced by Postgres itself.
-It is a database-first backend where permissions and business logic run inside PostgreSQL through Row Level Security (RLS) and custom RBAC, so an agent, a script, a SQL client, and the web app all pass through the same checks.
+**Define the model. Get the application.**
+
+Describe your entities, fields, rules and permissions, and Semantius gives you
+real PostgreSQL tables, a REST API and a complete web app. There are no screens
+to assemble and no backend to write. Change the model and the app follows.
+
+Most low-code tools put a UI on top of your database and keep the rules in their
+own layer. Semantius puts the rules **inside PostgreSQL**, so the web app, a
+script, a SQL client and an AI agent all face the same permissions and the same
+validation.
+
+At its core is [`pg_semantius`](https://github.com/semantius/semantius), a
+PostgreSQL extension that brings the configurable data model of platforms like
+Salesforce or ServiceNow into a database you own.
 
 - **A model, not just tables:** entities and fields carry labels, descriptions
   and relationships; saving one creates or changes the real table at once.
-- **Business rules in JsonLogic:** validation, computed fields, row visibility
-  and named filters, written as JSON and enforced by the database.
+- **Business rules in JsonLogic:** validation, computed fields, rollups, row
+  visibility and named filters, written as JSON and enforced by the database.
 - **Permissions inside PostgreSQL:** roles and permissions become row-level
   security on every table, with per-row rules such as owner or assignee.
 - **Audit trail:** who created and last changed each record, an optional full
   change history, and a log of schema changes.
 - **Tasks, comments and files on any record:** built in, and attachable to the
   entities you choose.
-- **Users from the API's JWT:** behind PostgREST or the Neon Data API, which
-  verify the token, the caller gets a user record on the first call and can be
-  disabled at once.
+- **JWT-based authentication:** sign in with the bundled identity provider or
+  bring your own, such as Entra ID, Okta, Keycloak, or Auth0. The token carries
+  each user's identity all the way into PostgreSQL, where their permissions apply
+  to every request.
 - **Three ways to run it:** written in pure SQL and PL/pgSQL, it runs as a
   [Postgres extension](https://github.com/semantius/semantius), as a schema the CLI deploys to Neon and other managed
   hosts, or as the

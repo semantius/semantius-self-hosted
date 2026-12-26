@@ -154,7 +154,7 @@ services:
   # owns its whole auth story out of the box — no external IdP, no public throwaway
   # test issuer.
   #
-  # MOUNTED AT /idp on the Caddy front door (see ../Caddyfile), and the prefix is
+  # MOUNTED AT /idp on the Caddy front door (see ./Caddyfile), and the prefix is
   # NOT stripped: `server.baseUrl` in semantius-idp-config/config.jsonc carries it, and every
   # link, cookie Path, e-mail URL and redirect the idp emits derives from that one
   # value. Its discovery documents are ALSO served from the ORIGIN ROOT
@@ -502,7 +502,7 @@ services:
   # <<< feature:bundled-idp
   #
   # One more thing is needed for "Test Request" to work, and it lives in the
-  # ../Caddyfile: Scalar sends EVERY content type the spec declares in one Accept
+  # ./Caddyfile: Scalar sends EVERY content type the spec declares in one Accept
   # header, which makes PostgREST answer 406 PGRST116 on every multi-row endpoint.
   # See the @pgrstDocsAccept rule there.
   #
