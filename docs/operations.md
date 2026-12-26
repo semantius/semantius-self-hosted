@@ -1,7 +1,7 @@
 # Operating the stack
 
 Going live, backups, upgrades, secrets, key rotation and troubleshooting. Every
-command runs from your variant folder (`variants/local-semantius-idp/` unless
+command runs from your variant folder (`variants/docker-compose-bundled-idp/` unless
 you chose another), where `docker compose` finds the stack on its own. The
 database is `semantius`, `POSTGRES_DB`'s default. How the pieces fit together
 is in [architecture.md](architecture.md).
@@ -20,7 +20,7 @@ On a server with a domain pointing at it:
    - `IDP_BASE_URL=https://yourdomain.com/idp`;
    - `PUBLIC_WEB_ORIGIN=https://yourdomain.com`;
    - `PUBLIC_API_URL=https://yourdomain.com/gateway/rest`
-     (`…/rest` in `local-entra-idp`).
+     (`…/rest` in `docker-compose-entra-idp`).
 2. **Secrets.** `./setup-env.sh` replaces any secret that is still the
    `.env.example` value. Never copy a `.env` from your laptop.
 3. **Sample data.** `NWIND=TRUE` loads the Northwind demo on first creation.
@@ -134,7 +134,7 @@ An edit to a generated file can block the pull instead.
 **On Dokploy** every deploy re-pulls the database image too, so on `latest` a
 redeploy can move it; pin `SEMANTIUS_DB_VERSION` to hold it, and run the update
 above after a move. See the
-[Dokploy README](../variants/dokploy-semantius-idp/README.md#after-the-first-deploy).
+[Dokploy README](../variants/dokploy-bundled-idp/README.md#after-the-first-deploy).
 
 ## Changing secrets
 
@@ -183,7 +183,7 @@ schedule it every 30 minutes (each run restarts the API for about a second), or
 run it when API calls start failing:
 
 ```cron
-*/30 * * * *  cd /path/to/semantius-self-hosted/variants/local-semantius-idp && ./jwks-refresh.sh >> /var/log/jwks-refresh.log 2>&1
+*/30 * * * *  cd /path/to/semantius-self-hosted/variants/docker-compose-bundled-idp && ./jwks-refresh.sh >> /var/log/jwks-refresh.log 2>&1
 ```
 
 For an external issuer, a daily run (`0 3 * * *`) is the safe default, as the

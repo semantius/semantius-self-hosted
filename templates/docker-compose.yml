@@ -423,7 +423,7 @@ services:
       # path with NO leading `$` — compose would try to interpolate it.
       # pg_semantius reads the same array in rbac.uid() when a `role` claim is
       # missing, so both ends of the token agree; that needs a SEMANTIUS_DB_VERSION
-      # carrying it (see variants/local-entra-idp/README.md).
+      # carrying it (see variants/docker-compose-entra-idp/README.md).
       PGRST_JWT_ROLE_CLAIM_KEY: "${PGRST_JWT_ROLE_CLAIM_KEY:-.role}"
       # Emit the FULL OpenAPI spec regardless of the requesting role's privileges,
       # so the token-less docs site sees every endpoint while `anon` still has no
@@ -479,7 +479,7 @@ services:
       # audience check ANY token that issuer ever minted verifies against the
       # JWKS this stack downloaded, including one minted in somebody else's
       # tenant. The audience is then the only thing tying a token to YOUR
-      # registration. See variants/local-entra-idp/README.md.
+      # registration. See variants/docker-compose-entra-idp/README.md.
       PGRST_JWT_AUD: "${PGRST_JWT_AUD:-}"
     volumes:
       - jwks:/jwks:ro
@@ -619,7 +619,7 @@ services:
       # with an external issuer those routes are either gone or — worse, while
       # the idp is still running — a SECOND identity with its own session
       # cookie, which shows the wrong user and signs you out of the wrong
-      # system. The local-entra-idp variant sets `custom` with a VITE_UI_CUSTOMIZER
+      # system. The docker-compose-entra-idp variant sets `custom` with a VITE_UI_CUSTOMIZER
       # menu instead. `Sign out` is rendered by the app itself and survives an
       # empty menu.
       VITE_BACKEND_TYPE: ${VITE_BACKEND_TYPE:-self_hosted}

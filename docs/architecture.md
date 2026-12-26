@@ -18,7 +18,7 @@ optional demo data) is baked into the `ghcr.io/semantius/postgres` image, so the
 database side mounts nothing from the host. The only host files the stack reads
 are the sibling [`Caddyfile`](../templates/Caddyfile) and [`semantius-idp-config/`](../templates/semantius-idp-config/) —
 deliberately plain, editable files — the ones a runnable variant carries beside
-its compose file. The [Dokploy variant](../variants/dokploy-semantius-idp/README.md) embeds all
+its compose file. The [Dokploy variant](../variants/dokploy-bundled-idp/README.md) embeds all
 of them instead, so a one-click deploy really is just one compose file.
 
 > Semantius itself — the extension, the migration framework and the CLI — lives in
@@ -67,7 +67,7 @@ an explicit `docker compose pull postgres` in the script (its pull policy is
 `restart: unless-stopped` recovery all reuse the image the container already
 has. Dokploy never runs the script, so its blueprint defaults `DB_PULL_POLICY`
 to `always` and every deploy re-pulls `postgres` like the rest; see the
-[Dokploy README](../variants/dokploy-semantius-idp/README.md#after-the-first-deploy). Pin
+[Dokploy README](../variants/dokploy-bundled-idp/README.md#after-the-first-deploy). Pin
 `postgrest`/`scalar` to fixed tags once you're happy; they have no version
 variable, so that means an `image:` line for each in your
 `docker-compose.override.yml`.

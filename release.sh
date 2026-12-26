@@ -61,7 +61,10 @@ fi
 # --- variants/ is generated and committed; a release must not ship it stale ---
 echo "release: rebuilding variants/ to check it is current..."
 ./build.sh >/dev/null || die "build failed - run ./build.sh to see why"
-DRIFT="$(git status --porcelain -- variants)"
+# Only the folders the build writes: one left over from a renamed variant holds an
+# operator's .env, not a release.
+GENERATED=(templates/variants/*/)
+DRIFT="$(git status --porcelain -- "${GENERATED[@]#templates/}")"
 [ -z "$DRIFT" ] || die "variants/ did not match templates/ and has been rebuilt - review and commit:
 $DRIFT"
 

@@ -1,4 +1,4 @@
-# Semantius on Dokploy: `dokploy-semantius-idp`
+# Semantius on Dokploy: `dokploy-bundled-idp`
 
 A [Dokploy](https://dokploy.com) blueprint of the complete stack, the bundled
 identity provider included. Nothing here is run directly: Dokploy deploys it.

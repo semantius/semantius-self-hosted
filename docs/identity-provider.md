@@ -197,7 +197,7 @@ set in `.env`:
 Note that this only re-points the **bundled** stack, which keeps running its idp
 beside the issuer you just configured — two identity systems on one front door,
 and the SPA's account links still lead to the idp's. Use
-[`variants/local-entra-idp/`](#the-entra-id-variant)
+[`variants/docker-compose-entra-idp/`](#the-entra-id-variant)
 instead: same stack, generated without the idp.
 
 ### The Entra ID variant
@@ -217,13 +217,13 @@ tenant and app ids.
 
 **Microsoft Entra ID** is worked end to end — registrations, claims, the exact
 `.env`, and the errors you will hit — in
-[`variants/local-entra-idp/README.md`](../variants/local-entra-idp/README.md),
+[`variants/docker-compose-entra-idp/README.md`](../variants/docker-compose-entra-idp/README.md),
 with a PowerShell script that creates the three app registrations and writes the
 `.env` for you.
 
 ### Another issuer — Okta, Keycloak, Auth0
 
-Copy `templates/variants/local-entra-idp/variant.json`, change the defaults
+Copy `templates/variants/docker-compose-entra-idp/variant.json`, change the defaults
 that are Entra-specific — `SEMANTIUS_IDP_TYPE` among them, to `custom` — and
 you have a variant for it. Most issuers are *easier*: they can emit a literal `"role": "authenticated"` claim, so the claim key stays at
 its default, and their userinfo endpoint accepts their own access tokens.

@@ -52,7 +52,7 @@
  *
  * Usage (from anywhere):
  *   ./build.sh                 build every variant in templates/variants/
- *   ./build.sh local-entra-idp build one
+ *   ./build.sh docker-compose-entra-idp build one
  *   node scripts/build.mjs [variant]
  */
 import {
@@ -637,7 +637,7 @@ function build(variant) {
   }
 
   // Everything else in the variant directory, verbatim: template.toml and
-  // meta.json for Dokploy, each variant's README.md, setup-entra.ps1 for local-entra-idp, whatever a later variant
+  // meta.json for Dokploy, each variant's README.md, setup-entra.ps1 for docker-compose-entra-idp, whatever a later variant
   // needs. One rule instead of a list.
   for (const entry of readdirSync(VARIANT_DIR)) {
     if (entry === "variant.json" || entry === "header.txt" || entry === "logo.svg") continue;

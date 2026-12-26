@@ -54,7 +54,7 @@ is built.
 
 ```bash
 git clone https://github.com/semantius/semantius-self-hosted
-cd semantius-self-hosted/variants/local-semantius-idp
+cd semantius-self-hosted/variants/docker-compose-bundled-idp
 ./setup-env.sh         # .env with freshly generated secrets (Windows: setup-env.cmd)
 ./create.sh            # pull the images, create the database, start (Windows: create.cmd)
 ```
@@ -82,15 +82,15 @@ Complete it straight away.
 
 Setting it up through an AI agent? The steps, and the point where the agent
 hands over to you, are in
-[`variants/local-semantius-idp/README.md`](variants/local-semantius-idp/README.md#for-agents-setting-this-up-for-someone).
+[`variants/docker-compose-bundled-idp/README.md`](variants/docker-compose-bundled-idp/README.md#for-agents-setting-this-up-for-someone).
 
 ## Choose a variant
 
 | Variant | Use it when | Guide |
 |---|---|---|
-| [`local-semantius-idp`](variants/local-semantius-idp/) | the default: the complete stack, signing its own tokens | its [README](variants/local-semantius-idp/README.md) |
-| [`local-entra-idp`](variants/local-entra-idp/) | your people sign in with Microsoft Entra ID; the stack runs without its own idp | its [README](variants/local-entra-idp/README.md), with a script that registers the apps |
-| [`dokploy-semantius-idp`](variants/dokploy-semantius-idp/) | you deploy with [Dokploy](https://dokploy.com): one compose file to import | its [README](variants/dokploy-semantius-idp/README.md) |
+| [`docker-compose-bundled-idp`](variants/docker-compose-bundled-idp/) | the default: the complete stack, signing its own tokens | its [README](variants/docker-compose-bundled-idp/README.md) |
+| [`docker-compose-entra-idp`](variants/docker-compose-entra-idp/) | your people sign in with Microsoft Entra ID; the stack runs without its own idp | its [README](variants/docker-compose-entra-idp/README.md), with a script that registers the apps |
+| [`dokploy-bundled-idp`](variants/dokploy-bundled-idp/) | you deploy with [Dokploy](https://dokploy.com): one compose file to import | its [README](variants/dokploy-bundled-idp/README.md) |
 
 Each folder is generated from `templates/` and committed, so a clone runs it with
 no build step. Change a variant through `.env` and a `docker-compose.override.yml`

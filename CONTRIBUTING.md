@@ -35,7 +35,7 @@ To build:
 ```bash
 npm install            # once — the generator's only dependency is `yaml`
 ./build.sh                 # rebuild every variant (Windows: build.cmd)
-./build.sh local-entra-idp    # just one
+./build.sh docker-compose-entra-idp    # just one
 ```
 
 The generated folders are **committed**, so a clone can run a variant without
@@ -50,7 +50,7 @@ once, at the top of [`scripts/build.mjs`](scripts/build.mjs).
 
 Anything else in `templates/variants/<variant>/` is copied into the output verbatim —
 that is how each variant's `README.md` reaches its folder, `setup-entra.ps1` the
-`local-entra-idp` one, and `template.toml` and `meta.json` the Dokploy one.
+`docker-compose-entra-idp` one, and `template.toml` and `meta.json` the Dokploy one.
 
 The build then **validates** what it produced: the compose parses, no
 `depends_on` or `reverse_proxy` names a removed service, no removed service
@@ -65,10 +65,10 @@ new script, set it in the index once: `git update-index --chmod=+x <file>`.
 
 ## The Dokploy blueprint
 
-[`variants/dokploy-semantius-idp/`](variants/dokploy-semantius-idp/) is generated like the others, from the shared stack plus
-[`templates/variants/dokploy-semantius-idp/`](templates/variants/dokploy-semantius-idp/) (that variant's own `template.toml`
+[`variants/dokploy-bundled-idp/`](variants/dokploy-bundled-idp/) is generated like the others, from the shared stack plus
+[`templates/variants/dokploy-bundled-idp/`](templates/variants/dokploy-bundled-idp/) (that variant's own `template.toml`
 and `meta.json`). Deploying it is described in its
-[README](variants/dokploy-semantius-idp/README.md). The transform:
+[README](variants/dokploy-bundled-idp/README.md). The transform:
 
 - **strips every `ports:`** — a blueprint publishes nothing; Dokploy's Traefik
   routes to a service by name;
@@ -92,10 +92,10 @@ and `meta.json`). Deploying it is described in its
 
 | File | What it is |
 |---|---|
-| `variants/dokploy-semantius-idp/docker-compose.yml` | the stack, portless, with the Caddyfile and the idp config embedded |
-| `variants/dokploy-semantius-idp/template.toml` | copied from `templates/variants/dokploy-semantius-idp/`: Dokploy variables (`${domain}`, generated passwords, a generated `IDP_SECRET`), the env written to the deployment's `.env`, and the domain → `semantius`:80 mapping |
-| `variants/dokploy-semantius-idp/meta.json` | copied from `templates/variants/dokploy-semantius-idp/` — gallery card: id, name, description, logo, links, tags |
-| `variants/dokploy-semantius-idp/import.base64.txt` | the compose **and** `template.toml` as one base64 string, to paste into Dokploy's **Import** box — the only path in a stock instance that runs `template.toml` without publishing a gallery |
+| `variants/dokploy-bundled-idp/docker-compose.yml` | the stack, portless, with the Caddyfile and the idp config embedded |
+| `variants/dokploy-bundled-idp/template.toml` | copied from `templates/variants/dokploy-bundled-idp/`: Dokploy variables (`${domain}`, generated passwords, a generated `IDP_SECRET`), the env written to the deployment's `.env`, and the domain → `semantius`:80 mapping |
+| `variants/dokploy-bundled-idp/meta.json` | copied from `templates/variants/dokploy-bundled-idp/` — gallery card: id, name, description, logo, links, tags |
+| `variants/dokploy-bundled-idp/import.base64.txt` | the compose **and** `template.toml` as one base64 string, to paste into Dokploy's **Import** box — the only path in a stock instance that runs `template.toml` without publishing a gallery |
 
 **Publishing it to a gallery:** fork
 [github.com/Dokploy/templates](https://github.com/Dokploy/templates) and copy the
@@ -154,7 +154,7 @@ these, check the page beside it:
 | Change here | Check there |
 |---|---|
 | `templates/.env.example`, any `${VAR}` in `templates/docker-compose.yml` | `settings.mdx` |
-| `templates/variants/local-entra-idp/variant.json` | the Entra section of `settings.mdx` |
+| `templates/variants/docker-compose-entra-idp/variant.json` | the Entra section of `settings.mdx` |
 | service or container names, published ports | the override YAML in `deploy.mdx` and `variants.mdx`; the commands in `running-your-stack.mdx` and `semantius-idp.mdx` |
 | loopback ports in `oauth_clients.jsonc` | `variants.mdx`; here, [`docs/discovery.md`](docs/discovery.md), [`docs/identity-provider.md`](docs/identity-provider.md) and the Entra README |
 | script names, flags or messages | `quick-start.mdx`, `running-your-stack.mdx` |

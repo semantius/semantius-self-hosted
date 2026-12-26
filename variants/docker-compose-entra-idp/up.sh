@@ -84,7 +84,7 @@ fi
 
 # Read ONE value out of .env. NOT `. ./.env`: .env is a compose file, not a
 # shell script, and a value with spaces or braces is not shell syntax. The
-# local-entra-idp variant has both as a matter of course — VITE_OAUTH_SCOPE is
+# docker-compose-entra-idp variant has both as a matter of course — VITE_OAUTH_SCOPE is
 # `openid profile email offline_access api://…/access_as_user` and
 # VITE_UI_CUSTOMIZER is a JSON menu — so sourcing it made bash try to run
 # `profile` as a command and, under `set -e`, kill this script with exit 127

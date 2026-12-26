@@ -1,4 +1,4 @@
-# Semantius, complete: `local-semantius-idp`
+# Semantius, complete: `docker-compose-bundled-idp`
 
 The whole stack, including its own identity provider: PostgreSQL with
 pg_semantius, the HTTP API and its docs, the web app, and semantius-idp, all

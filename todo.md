@@ -5,8 +5,8 @@ that change is implemented and verified (see [README.md](README.md)).
 
 ## Blocking a publish
 
-- [ ] **1. Add `logo.svg` at the repo root.** `variants/dokploy-semantius-idp/meta.json` references
-      `logo.svg` and `./build.sh` copies it into `variants/dokploy-semantius-idp/` when it exists
+- [ ] **1. Add `logo.svg` at the repo root.** `variants/dokploy-bundled-idp/meta.json` references
+      `logo.svg` and `./build.sh` copies it into `variants/dokploy-bundled-idp/` when it exists
       — right now it doesn't, so the build prints a MISSING reminder and the
       gallery card would render without a logo. Drop the Semantius SVG in and
       re-run the build.
@@ -50,7 +50,7 @@ that change is implemented and verified (see [README.md](README.md)).
 
 - [x] **6.** *(optional)* Have `build` also emit the Dokploy Base64 import blob, so
       importing into an instance is copy-paste with no manual encoding step.
-      Done: `scripts/build.mjs` writes `variants/dokploy-semantius-idp/import.base64.txt`.
+      Done: `scripts/build.mjs` writes `variants/dokploy-bundled-idp/import.base64.txt`.
 
 ## Entra test tenant (wdbm6) — drift found 2026-09-17
 
