@@ -209,7 +209,7 @@ audience its tokens are minted for, and the audience this stack requires are all
 `required` variables.
 
 Everything else Entra needs is already in the generated compose, because it is
-identical for every tenant: the `.roles[0]` claim key (Entra cannot emit a claim
+identical for every tenant: the `$.roles[0]` claim key (Entra cannot emit a claim
 called `role` — both `role` and `roles` are in its restricted set), the empty
 `JWKS_URL` that derives the keys from discovery, the docs on `/rest`, and an
 account menu pointing at Microsoft's My Account. Your `.env` carries only your
@@ -232,7 +232,7 @@ its default, and their userinfo endpoint accepts their own access tokens.
 
 - Mint an access token whose role claim says `authenticated` — either
   `"role": "authenticated"` (what the bundled idp does) or an `authenticated`
-  entry in a `roles` array, with `PGRST_JWT_ROLE_CLAIM_KEY=.roles[0]`. Without
+  entry in a `roles` array, with `PGRST_JWT_ROLE_CLAIM_KEY=$.roles[0]`. Without
   it PostgREST falls back to `anon` and every data request is *permission
   denied*.
 - Carry a stable `sub`. The user row is created from it on first sign-in, by

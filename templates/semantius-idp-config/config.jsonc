@@ -174,7 +174,7 @@
     "audience": "${env:IDP_JWT_AUDIENCE:-semantius://api}",
 
     // THIS is what makes PostgREST accept the token: a static `role` claim in
-    // every access token, which PostgREST reads (PGRST_JWT_ROLE_CLAIM_KEY=.role)
+    // every access token, which PostgREST reads (PGRST_JWT_ROLE_CLAIM_KEY=$.role)
     // and SET ROLEs into. Without it every request falls back to `anon` and gets
     // "permission denied". A static claim belongs here and NOT in roles.jsonc —
     // that file is the per-user role catalog, emitted as the `roles` array.

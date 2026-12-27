@@ -170,7 +170,7 @@ minted in somebody else's tenant would verify against the keys this stack
 downloads.
 
 Everything else Entra needs is already set in `docker-compose.yml`, because it
-is the same for every tenant: the `.roles[0]` claim key, the empty `JWKS_URL`
+is the same for every tenant: the `$.roles[0]` claim key, the empty `JWKS_URL`
 that derives signing keys from the discovery document, the docs route, and an
 account menu pointing at Microsoft's My Account page — with an external issuer
 that is the only place a user can change their own name and e-mail.

@@ -57,8 +57,8 @@ config](operations.md#customising-the-idp-config)).
 
 ## Images, tags and pulls
 
-Every image comes from a registry on a floating tag (`latest`, or `2-alpine` for
-Caddy), and nothing watches the registry: the stack moves to a newly published
+Every image except `postgrest` comes from a registry on a floating tag (`latest`,
+or `2-alpine` for Caddy), and nothing watches the registry: the stack moves to a newly published
 image only when its containers are **recreated**. `create` and `up` pull every
 image first: the services through `pull_policy: always`, and `postgres` through
 an explicit `docker compose pull postgres` in the script (its pull policy is
@@ -67,9 +67,10 @@ an explicit `docker compose pull postgres` in the script (its pull policy is
 `restart: unless-stopped` recovery all reuse the image the container already
 has. Dokploy never runs the script, so its blueprint defaults `DB_PULL_POLICY`
 to `always` and every deploy re-pulls `postgres` like the rest; see the
-[Dokploy README](../variants/dokploy-bundled-idp/README.md#after-the-first-deploy). Pin
-`postgrest`/`scalar` to fixed tags once you're happy; they have no version
-variable, so that means an `image:` line for each in your
+[Dokploy README](../variants/dokploy-bundled-idp/README.md#after-the-first-deploy).
+`postgrest` is pinned to a fixed version in the compose file, because a new major
+version can stop the API from starting. `scalar` floats and neither has a version
+variable, so changing either means an `image:` line in your
 `docker-compose.override.yml`.
 
 ## The web app's self-hosted mode

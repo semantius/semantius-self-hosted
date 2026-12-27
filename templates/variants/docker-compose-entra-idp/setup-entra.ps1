@@ -361,10 +361,11 @@ function Show-EntraConfig {
               elseif (-not (@($role.allowedMemberTypes) -contains 'User')) { "allowedMemberTypes is $(@($role.allowedMemberTypes) -join '/'), so users cannot hold it" }
               else { "enabled, assignable to users (id $($role.id))" })
         if ($e['PGRST_JWT_ROLE_CLAIM_KEY']) {
-            $ok = $e['PGRST_JWT_ROLE_CLAIM_KEY'] -eq '.roles[0]'
+            # `$$` is compose's escape for `$`; both reach PostgREST as `$.roles[0]`.
+            $ok = $e['PGRST_JWT_ROLE_CLAIM_KEY'] -in '$.roles[0]', '$$.roles[0]'
             Add-Check 'PGRST_JWT_ROLE_CLAIM_KEY' $ok `
                 $(if ($ok) { "reads the roles claim the app role produces" }
-                  else { "is $($e['PGRST_JWT_ROLE_CLAIM_KEY']), not .roles[0] — the app role would be ignored" })
+                  else { "is $($e['PGRST_JWT_ROLE_CLAIM_KEY']), not `$.roles[0] — PostgREST 18 refuses to start without the leading `$, and any other path ignores the app role" })
         }
 
         Add-Check 'optional claim email' ($claims -contains 'email') `
@@ -656,7 +657,7 @@ if (-not $scope) {
 }
 
 # The app role. `authenticated` is the value pg_semantius and PostgREST both
-# read (PGRST_JWT_ROLE_CLAIM_KEY=.roles[0]); the name is not free-form.
+# read (PGRST_JWT_ROLE_CLAIM_KEY=$.roles[0]); the name is not free-form.
 $role = $api.appRoles | Where-Object { $_.value -eq 'authenticated' } | Select-Object -First 1
 if (-not $role) {
     $roleId = [guid]::NewGuid().ToString()
@@ -856,7 +857,7 @@ if (-not $apiSp.appRoleAssignmentRequired) {
 # origin alone — and the Entra variant cannot start without it.
 #
 # ONLY what is specific to YOUR tenant. Everything else Entra needs — the
-# `.roles[0]` claim key, the empty JWKS_URL, the account menu pointing at
+# `$.roles[0]` claim key, the empty JWKS_URL, the account menu pointing at
 # Microsoft's My Account — is already baked into this variant's generated
 # compose, because it is the same for every Entra tenant that exists.
 $values = [ordered]@{

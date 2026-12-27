@@ -13,7 +13,7 @@
     "SEMANTIUS_IDP_TYPE": "entra",
     "JWKS_URL": "",
     "DOCS_API_ROUTE": "/rest",
-    "PGRST_JWT_ROLE_CLAIM_KEY": ".roles[0]",
+    "PGRST_JWT_ROLE_CLAIM_KEY": "$$.roles[0]",
     "VITE_BACKEND_TYPE": "custom",
     "VITE_UI_CUSTOMIZER": "{\"user\":{\"menu\":[{\"title\":\"Microsoft account\",\"url\":\"https://myaccount.microsoft.com/\",\"target\":\"newtab\"}]}}"
   }

@@ -13,7 +13,7 @@
    4. ./up.sh               start (Windows: up.cmd)
 
  Everything Entra needs that is the same for every tenant is already set below:
- the `.roles[0]` claim key, the empty JWKS_URL that derives signing keys from
+ the `$.roles[0]` claim key, the empty JWKS_URL that derives signing keys from
  the discovery document, and the account menu. What belongs in .env is only
  yours — the tenant, the app ids, the audience.
 

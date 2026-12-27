@@ -397,7 +397,10 @@ services:
 
   # --- PostgREST -------------------------------------------------------------
   postgrest:
-    image: postgrest/postgrest:latest
+    # Pinned, not `latest`: a new major can reject a setting below and stop the API
+    # from starting, as 18 did to the role claim key. Read the release notes and
+    # test before raising it.
+    image: postgrest/postgrest:v18.0
     pull_policy: always
     container_name: semantius-api
     restart: unless-stopped
@@ -414,7 +417,7 @@ services:
       PGRST_DB_ANON_ROLE: "anon"
       # JWKS from a FILE (PostgREST can't take a URL). @-prefix = read from file.
       PGRST_JWT_SECRET: "@/jwks/jwks.json"
-      # The JWT `role` claim selects the DB role (default claim key = .role). The
+      # The JWT `role` claim selects the DB role (default claim key = $.role). The
       # bundled idp mints "role":"authenticated" into every access token (a static
       # claim — `jwt.claims` in semantius-idp-config/config.jsonc), so it maps automatically;
       # an external issuer has to be configured to emit the same claim.
@@ -422,12 +425,13 @@ services:
       # A VARIABLE because some issuers cannot emit a claim called `role` at all.
       # Microsoft Entra ID is the case: `role` and `roles` are both in its
       # restricted claim set, so an app role named `authenticated` arrives as
-      # "roles":["authenticated"] and the key has to be `.roles[0]`. Write the
-      # path with NO leading `$` — compose would try to interpolate it.
+      # "roles":["authenticated"] and the key has to be `$.roles[0]`. The
+      # leading `$` is required: PostgREST 18 removed the older form without it.
+      # In THIS file it is written `$$`, compose's escape; in .env a plain `$` works.
       # pg_semantius reads the same array in rbac.uid() when a `role` claim is
       # missing, so both ends of the token agree; that needs a SEMANTIUS_DB_VERSION
       # carrying it (see variants/docker-compose-entra-idp/README.md).
-      PGRST_JWT_ROLE_CLAIM_KEY: "${PGRST_JWT_ROLE_CLAIM_KEY:-.role}"
+      PGRST_JWT_ROLE_CLAIM_KEY: "${PGRST_JWT_ROLE_CLAIM_KEY:-$$.role}"
       # Emit the FULL OpenAPI spec regardless of the requesting role's privileges,
       # so the token-less docs site sees every endpoint while `anon` still has no
       # data access (locked down in init/12-anon-role.sh).
