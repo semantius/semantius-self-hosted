@@ -84,6 +84,11 @@ Setting it up through an AI agent? The steps, and the point where the agent
 hands over to you, are in
 [`variants/docker-compose-bundled-idp/README.md`](variants/docker-compose-bundled-idp/README.md#for-agents-setting-this-up-for-someone).
 
+Once it runs, give your agent the free
+[`business-analyst`](https://github.com/semantius/business-analyst) skill to
+build complete business applications, such as a CRM or ITSM, on your instance in
+minutes.
+
 ## Choose a variant
 
 | Variant | Use it when | Guide |
@@ -153,6 +158,8 @@ the database tag for one run; `SEMANTIUS_DB_VERSION`, `SEMANTIUS_APP_VERSION` an
 ```
 
 More in [Upgrades](docs/operations.md#upgrades).
+
+![](https://um2.us/p/7FHGMr00X)
 
 ## What's in the stack
 
